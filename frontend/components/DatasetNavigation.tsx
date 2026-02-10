@@ -47,7 +47,12 @@ export const DatasetNavigation = () => {
             !window.AVAILABLE_SOLVERS || window.AVAILABLE_SOLVERS.length <= 1
           }
           onChange={(e) => {
-            window.location.href = `/problem/${selectedProblemType}/${seedStr}/${e.target.value}`
+            // If no dataset is selected, automatically open keyboards dataset sample 1
+            if (!selectedProblemType || !seedStr) {
+              window.location.href = `/problem/keyboards/1/${e.target.value}`
+            } else {
+              window.location.href = `/problem/${selectedProblemType}/${seedStr}/${e.target.value}`
+            }
           }}
         >
           {(window.AVAILABLE_SOLVERS || [window.SOLVER_NAME]).map(

@@ -209,7 +209,7 @@ export class MultilayerIjump extends GeneralizedAstarAutorouter {
       current.g +
       manDist(current, neighbor) * (current.travelMarginCostFactor ?? 1) +
       (neighbor.enterMarginCost ?? 0)
-    if (neighbor.l ?? -1 !== current.l ?? -1) {
+    if ((neighbor.l ?? -1) !== (current.l ?? -1)) {
       cost += this.VIA_COST
     }
     return cost
@@ -524,13 +524,22 @@ export class MultilayerIjump extends GeneralizedAstarAutorouter {
       }
     }
 
-    return travelDirs3.map((dir) => ({
-      x: node.x + dir.dx * dir.travelDistance,
-      y: node.y + dir.dy * dir.travelDistance,
-      l: node.l + dir.dl,
-      obstacleHit: dir.obstacle,
-      travelMarginCostFactor: dir.travelMarginCostFactor,
-      enterMarginCost: dir.enterMarginCost,
-    }))
+    return travelDirs3
+      .filter((dir) => {
+        // Skip neighbors with zero or negative travel distance on the same
+        // layer — they produce nodes at the current position and waste
+        // iterations, which can lead to wild trace jumps when the only
+        // remaining candidates are these degenerate neighbors.
+        if (dir.dl === 0 && dir.travelDistance <= 0) return false
+        return true
+      })
+      .map((dir) => ({
+        x: node.x + dir.dx * dir.travelDistance,
+        y: node.y + dir.dy * dir.travelDistance,
+        l: node.l + dir.dl,
+        obstacleHit: dir.obstacle,
+        travelMarginCostFactor: dir.travelMarginCostFactor,
+        enterMarginCost: dir.enterMarginCost,
+      }))
   }
 }
